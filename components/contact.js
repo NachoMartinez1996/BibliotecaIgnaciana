@@ -1,0 +1,13 @@
+// Configurar solo los canales autorizados para publicación en esta app.
+// WhatsApp: dígitos internacionales sin +. Telegram: nombre de usuario público o número internacional con +.
+export const CONTACT = {whatsapp:'',telegram:'',email:'ignaciomartinez21@hotmail.com'};
+export function setupContact(config=CONTACT){
+ const $=id=>document.getElementById(id),dialog=$('contact-dialog'),status=$('contact-info'),input=$('contact-message'),kind=$('contact-type');
+ const phone=String(config.whatsapp||'').replace(/[^0-9]/g,''),telegram=String(config.telegram||'').trim().replace(/^@/,''),email=String(config.email||'').trim();
+ const channels={whatsapp:/^\d{8,15}$/.test(phone)?'https://wa.me/'+phone:'',telegram:/^(?:[A-Za-z][A-Za-z0-9_]{4,31}|\+\d{8,15})$/.test(telegram)?'https://t.me/'+telegram:'',email:/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email)?'mailto:'+email:''};
+ function message(){return document.title+' · '+($('version')?.textContent||'Versión no indicada')+'\nMotivo: '+kind.value+'\n\n'+input.value.trim();}
+ function statusText(){status.textContent=!navigator.onLine?'Sin conexión. Podés copiar el mensaje para enviarlo más tarde.':Object.values(channels).some(Boolean)?'Elegí un canal. Revisá y enviá el mensaje desde ese servicio.':'Todavía no se configuraron canales de contacto. Podés copiar el mensaje.';}
+ async function copy(){try{await navigator.clipboard.writeText(message());status.textContent='Mensaje copiado.';return true}catch{const t=document.createElement('textarea');t.value=message();t.setAttribute('aria-label','Mensaje para copiar manualmente');dialog.append(t);t.focus();t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}if(ok){t.remove();status.textContent='Mensaje copiado.';return true}status.textContent='Copiá manualmente el texto seleccionado.';t.addEventListener('blur',()=>t.remove(),{once:true});return false}}
+ for(const [channel,url] of Object.entries(channels)){const b=$('contact-'+channel);b.hidden=!url;if(!url)continue;b.onclick=()=>{if(!navigator.onLine){statusText();return}const text=encodeURIComponent(message());const link=channel==='whatsapp'?url+'?text='+text:channel==='email'?url+'?subject='+encodeURIComponent(document.title+' — '+kind.value)+'&body='+text:url+'?text='+text;const a=document.createElement('a');a.href=link;if(channel!=='email'){a.target='_blank';a.rel='noopener noreferrer'}a.click();status.textContent='Revisá el mensaje en el canal elegido y envialo cuando quieras.';};}
+ $('contact-open').onclick=()=>{statusText();dialog.showModal();};$('contact-close').onclick=()=>dialog.close();$('contact-copy').onclick=copy;window.addEventListener('online',statusText);window.addEventListener('offline',statusText);
+}
