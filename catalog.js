@@ -53,7 +53,7 @@ export const CATALOG = [
     "category": "Juegos y lógica",
     "description": "Exploración y resolución de sudoku",
     "url": "https://nachomartinez1996.github.io/SudokuLab/",
-    "icon": "apps/SudokuLab.png"
+    "icon": "apps/SudokuLab.svg"
   },
   {
     "id": "sondiosecreto",
