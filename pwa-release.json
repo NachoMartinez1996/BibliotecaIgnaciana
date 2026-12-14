@@ -1,4 +1,1 @@
-{
-  "version": "1.1.0",
-  "notes": "Corrección del apellido del autor y del icono de SudokuLab. Detección de nuevas PWAs públicas de GitHub, con catálogo local y preferencias conservadas."
-}
+{"version":"1.1.1","notes":"Aviso comprobable de preparación sin conexión, recursos faltantes y funciones que requieren internet."}
