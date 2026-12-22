@@ -1,4 +1,7 @@
 # Plan de cierre — 21/12/2026
+- [x] La fuente única de todas las descripciones es `manifest.description`; el catálogo estático ya no guarda descripciones editoriales.
+- [x] Las PWA históricas sin descripción de manifest muestran un aviso explícito, sin usar descripciones alternativas.
+- [x] Pruebas cubren fuente única, ausencia de descripción y persistencia de fecha de creación.
 - [x] Corregido selector duplicado y normalizadas las descripciones de las 13 aplicaciones existentes; las altas nuevas toman su descripción del manifest.
 - [x] Selector persistente de orden personalizado, alfabético y cronológico por fecha de creación del repositorio GitHub; las preferencias previas se migran a orden personalizado.
 - [x] La detección conserva fecha de creación y descripción del manifest de cada PWA nueva, incluida Imperium.
