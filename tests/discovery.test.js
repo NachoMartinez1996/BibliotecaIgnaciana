@@ -78,7 +78,7 @@ test('fallo de GitHub no devuelve un catálogo vacío como éxito',async()=>{
 
 
 test('catálogo base conserva fechas y descripciones sin inventarlas',()=>{
- assert.ok(CATALOG.every(a=>Number.isFinite(a.createdAt)&&typeof a.description==='string'));
- assert.equal(CATALOG.find(a=>a.id==='viaveritatis').description,'');
+ assert.ok(CATALOG.every(a=>Number.isFinite(a.createdAt)&&typeof a.description==='string'&&a.description.trim().length>0));
+ assert.equal(CATALOG.find(a=>a.id==='viaveritatis').description,"Juego catequético de preguntas sobre la fe católica, con partidas locales y multijugador online y cuadernillo interactivo.");
  assert.ok(CATALOG.find(a=>a.id==='Lumina').description.length>0);
 });

@@ -14,7 +14,7 @@ try:
   page.click('#catalog-tab')
   assert page.locator('.app-card').count()==13
   assert page.locator('[data-id="Lumina"] .description').inner_text().startswith('Biblia católica')
-  assert 'no disponible en el manifest' in page.locator('[data-id="viaveritatis"] .description').inner_text()
+  assert page.locator('[data-id="viaveritatis"] .description').inner_text() == "Juego catequético de preguntas sobre la fe católica, con partidas locales y multijugador online y cuadernillo interactivo."
   page.select_option('#sort','created')
   assert page.locator('.app-card').first.get_attribute('data-id')=='Lumina'
   page.select_option('#sort','manual')

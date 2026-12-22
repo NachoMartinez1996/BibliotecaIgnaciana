@@ -18,3 +18,6 @@
 - Se conserva una copia local de las descripciones de los manifiestos y las fechas de GitHub para las fichas base, sin descripciones inventadas.
 - Las pruebas de descubrimiento usan un lector HTML simulado en Node y el DOMParser real en Chromium.
 - El protocolo offline responde con la versión activa, no con una versión fija.
+
+## Versión 1.2.4
+- Las 13 fichas base tienen descripción procedente del manifest de cada aplicación. Se completaron los cuatro manifiestos faltantes y se conserva la prueba de ausencia de descripción para futuras altas.

@@ -42,7 +42,7 @@ export const CATALOG = [
     "category": "Fe y formación",
     "url": "https://nachomartinez1996.github.io/viaveritatis/",
     "icon": "apps/viaveritatis.png",
-    "description": "",
+    "description": "Juego catequético de preguntas sobre la fe católica, con partidas locales y multijugador online y cuadernillo interactivo.",
     "createdAt": 1797134748000
   },
   {
@@ -87,7 +87,7 @@ export const CATALOG = [
     "category": "Juegos y comunidad",
     "url": "https://nachomartinez1996.github.io/wizarcon/",
     "icon": "apps/wizarcon.png",
-    "description": "",
+    "description": "Gestioná la Copa de las Casas de WizarCon: puntos por actividad, posiciones en vivo e historial de copas.",
     "createdAt": 1776988269000
   },
   {
@@ -105,7 +105,7 @@ export const CATALOG = [
     "category": "Organización",
     "url": "https://nachomartinez1996.github.io/laesquinita/",
     "icon": "apps/laesquinita.png",
-    "description": "",
+    "description": "Gestión comercial de ventas, inventario, caja, proveedores, compras, vencimientos y estadísticas.",
     "createdAt": 1781049000000
   },
   {
@@ -114,7 +114,7 @@ export const CATALOG = [
     "category": "Matemáticas",
     "url": "https://nachomartinez1996.github.io/collatz/",
     "icon": "apps/collatz.png",
-    "description": "",
+    "description": "Laboratorio de investigación de la conjetura de Collatz: explorá órbitas, familias modulares, predecesores y certificados algebraicos.",
     "createdAt": 1796442917000
   }
 ];
