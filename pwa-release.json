@@ -1,1 +1,1 @@
-{"version":"1.2.1","notes":"Corrección del selector de orden duplicado y unificación editorial de descripciones del catálogo; las nuevas aplicaciones incorporan automáticamente la descripción de su manifest."}
+{"version":"1.2.2","notes":"Todas las descripciones del catálogo se obtienen del campo description del manifest de cada PWA; selector de orden único y compatibilidad con aplicaciones históricas."}
