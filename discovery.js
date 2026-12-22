@@ -58,7 +58,7 @@ async function inspect(repo,fetcher){
  const start=new URL(m.start_url||'./',finalURL);if(!inProject(start,root))return null;
  if(!Array.isArray(m.icons)||!m.icons.some(i=>i&&typeof i.src==='string'))return null;
  const description=clean(m.description,500)||FALLBACK_DESCRIPTION;
- return {id:repo.name,name:clean(m.short_name||m.name,100),description,icon:await loadIcon(m,finalURL,root,fetcher),createdAt:createdTime(repo)};
+ return {id:repo.name,name:clean(m.short_name||m.name,100),description,category:'Otras aplicaciones',url:base(repo.name).href,icon:await loadIcon(m,finalURL,root,fetcher),createdAt:createdTime(repo)};
 }
 export async function discover(known,fetcher=fetch){
  const ids=new Set(known.map(a=>key(a.id))), candidates=[];
