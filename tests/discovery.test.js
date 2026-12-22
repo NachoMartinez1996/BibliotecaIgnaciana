@@ -30,6 +30,7 @@ test('la descripción visible de cada PWA descubierta viene exclusivamente del m
  const result=await discover(CATALOG,fake);
  assert.equal(result.apps.length,1);
  assert.equal(result.apps[0].description,manifest.description);
+ assert.equal(result.apps[0].category,'Otras aplicaciones');
  assert.notEqual(result.apps[0].description,repo.description);
  assert.equal(result.apps[0].createdAt,Date.parse(repo.created_at));
 });
