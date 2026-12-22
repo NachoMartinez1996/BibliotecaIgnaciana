@@ -5,6 +5,8 @@ import {CATALOG} from '../catalog.js';
 import {normalize} from '../state.js';
 
 const page=(manifestHref='manifest.json')=>`<link rel="manifest" href="${manifestHref}">`;
+// Stub del lector HTML: las pruebas de Chromium ejercitan el DOMParser real.
+const parseManifestHref=html=>html===page()?'manifest.json':null;
 const response=(body,url,status=200)=>({ok:status>=200&&status<300,status,url,text:async()=>typeof body==='string'?body:JSON.stringify(body),json:async()=>body,blob:async()=>new Blob(['icon'],{type:'image/png'})});
 const repo={name:'NuevaPWA',description:'Descripción de GitHub que no debe utilizarse',has_pages:true,private:false,created_at:'2024-04-05T12:00:00Z'};
 const manifest={short_name:'Nueva PWA',description:'Descripción oficial del manifest.',display:'standalone',start_url:'./',icons:[{src:'icon.png'}]};
@@ -27,7 +29,7 @@ test('la descripción visible de cada PWA descubierta viene exclusivamente del m
   if(u.endsWith('/icon.png'))return response(null,u,404);
   throw Error('Unexpected request '+u);
  };
- const result=await discover(CATALOG,fake);
+ const result=await discover(CATALOG,fake,parseManifestHref);
  assert.equal(result.apps.length,1);
  assert.equal(result.apps[0].description,manifest.description);
  assert.equal(result.apps[0].category,'Otras aplicaciones');
@@ -35,7 +37,7 @@ test('la descripción visible de cada PWA descubierta viene exclusivamente del m
  assert.equal(result.apps[0].createdAt,Date.parse(repo.created_at));
 });
 
-test('una PWA sin description en su manifest no se añade al catálogo',async()=>{
+test('una PWA sin description sigue disponible sin inventar una descripción',async()=>{
  const fake=async url=>{
   const u=String(url);
   if(u.includes('/users/NachoMartinez1996/repos?'))return response([{...repo,name:'SinDescripcion'}],u);
@@ -43,9 +45,10 @@ test('una PWA sin description en su manifest no se añade al catálogo',async()=
   if(u.endsWith('/manifest.json'))return response({...manifest,description:''},u);
   throw Error('Unexpected request '+u);
  };
- const result=await discover(CATALOG,fake);
- assert.deepEqual(result.apps,[]);
- assert.equal(result.incomplete,true);
+ const result=await discover(CATALOG,fake,parseManifestHref);
+ assert.equal(result.apps.length,1);
+ assert.equal(result.apps[0].description,'');
+ assert.equal(result.incomplete,false);
 });
 
 test('validDiscovered no reemplaza una descripción ausente con texto genérico',()=>{
@@ -65,10 +68,17 @@ test('se conserva la fecha de creación para el orden cronológico',async()=>{
   if(u.endsWith('/icon.png'))return response(null,u,404);
   throw Error('Unexpected request '+u);
  };
- const result=await discover(CATALOG,fake);
+ const result=await discover(CATALOG,fake,parseManifestHref);
  assert.equal(result.apps[0].createdAt,Date.parse(repo.created_at));
 });
 
 test('fallo de GitHub no devuelve un catálogo vacío como éxito',async()=>{
  await assert.rejects(()=>discover(CATALOG,async()=>response(null,'https://api.github.com',403)),/GitHub/);
+});
+
+
+test('catálogo base conserva fechas y descripciones sin inventarlas',()=>{
+ assert.ok(CATALOG.every(a=>Number.isFinite(a.createdAt)&&typeof a.description==='string'));
+ assert.equal(CATALOG.find(a=>a.id==='viaveritatis').description,'');
+ assert.ok(CATALOG.find(a=>a.id==='Lumina').description.length>0);
 });

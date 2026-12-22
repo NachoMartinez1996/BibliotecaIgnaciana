@@ -8,7 +8,7 @@ const base=id=>new URL(encodeURIComponent(id)+'/',ORIGIN+'/');
 const inProject=(url,root)=>url.origin===root.origin&&url.pathname.startsWith(root.pathname);
 const iconData=/^data:image\/(?:png|jpeg|webp|gif|svg\+xml|x-icon|vnd\.microsoft\.icon);base64,[A-Za-z0-9+/=]+$/;
 const clean=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
-const FALLBACK_DESCRIPTION='Descripción no disponible en el manifest de esta aplicación.';
+export const FALLBACK_DESCRIPTION='Descripción no disponible en el manifest de esta aplicación.';
 
 const createdTime=repo=>{const value=Date.parse(repo?.created_at||'');return Number.isFinite(value)?value:null};
 export function validDiscovered(raw,original=[]){
@@ -18,7 +18,7 @@ export function validDiscovered(raw,original=[]){
   if(!a||!safeId(a.id)||seen.has(key(a.id)))continue;
   const name=clean(a.name,100);if(!name)continue;
   seen.add(key(a.id));
-  out.push({id:a.id,name,category:'Otras aplicaciones',description:clean(a.description,500)||FALLBACK_DESCRIPTION,url:base(a.id).href,icon:typeof a.icon==='string'&&a.icon.length<=180000&&iconData.test(a.icon)?a.icon:DEFAULT_ICON,createdAt:Number.isFinite(a.createdAt)?a.createdAt:null});
+  out.push({id:a.id,name,category:'Otras aplicaciones',description:clean(a.description,500),url:base(a.id).href,icon:typeof a.icon==='string'&&a.icon.length<=180000&&iconData.test(a.icon)?a.icon:DEFAULT_ICON,createdAt:Number.isFinite(a.createdAt)?a.createdAt:null});
  }
  return out;
 }
@@ -44,23 +44,23 @@ async function loadIcon(manifest,manifestURL,root,fetcher){
  }
  return DEFAULT_ICON;
 }
-async function inspect(repo,fetcher){
+const manifestHref=html=>new DOMParser().parseFromString(html,'text/html').querySelector('link[rel~="manifest" i]')?.getAttribute('href');
+async function inspect(repo,fetcher,parseManifestHref){
  const root=base(repo.name),res=await request(root.href,fetcher);
  if(res.status===404)return null;
  if(!res.ok)throw Error('No se pudo consultar '+repo.name);
  const pageURL=new URL(res.url||root.href);if(!inProject(pageURL,root))return null;
- const doc=new DOMParser().parseFromString(await res.text(),'text/html');
- const href=doc.querySelector('link[rel~="manifest" i]')?.getAttribute('href');if(!href)return null;
+ const href=parseManifestHref(await res.text());if(!href)return null;
  const manifestURL=new URL(href,pageURL);if(!inProject(manifestURL,root))return null;
  const mr=await request(manifestURL.href,fetcher);if(mr.status===404)return null;if(!mr.ok)throw Error('Manifest no disponible');
  const finalURL=new URL(mr.url||manifestURL.href);if(!inProject(finalURL,root))return null;
  const m=await mr.json();if(!m||!['standalone','fullscreen','minimal-ui','window-controls-overlay'].includes(m.display)||!clean(m.short_name||m.name,100))return null;
  const start=new URL(m.start_url||'./',finalURL);if(!inProject(start,root))return null;
  if(!Array.isArray(m.icons)||!m.icons.some(i=>i&&typeof i.src==='string'))return null;
- const description=clean(m.description,500)||FALLBACK_DESCRIPTION;
+ const description=clean(m.description,500);
  return {id:repo.name,name:clean(m.short_name||m.name,100),description,category:'Otras aplicaciones',url:base(repo.name).href,icon:await loadIcon(m,finalURL,root,fetcher),createdAt:createdTime(repo)};
 }
-export async function discover(known,fetcher=fetch){
+export async function discover(known,fetcher=fetch,parseManifestHref=manifestHref){
  const ids=new Set(known.map(a=>key(a.id))), candidates=[];
  for(let page=1;;page++){
   const res=await request('https://api.github.com/users/'+OWNER+'/repos?type=owner&per_page=100&page='+page,fetcher);
@@ -71,8 +71,9 @@ export async function discover(known,fetcher=fetch){
  }
  const found=[];let incomplete=false;
  for(let i=0;i<candidates.length;i+=4){
-  const batch=await Promise.allSettled(candidates.slice(i,i+4).map(repo=>inspect(repo,fetcher)));
+  const batch=await Promise.allSettled(candidates.slice(i,i+4).map(repo=>inspect(repo,fetcher,parseManifestHref)));
   for(const result of batch){if(result.status==='rejected')incomplete=true;else if(result.value)found.push(result.value)}
  }
  return {apps:validDiscovered(found,known),incomplete};
 }
+

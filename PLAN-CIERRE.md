@@ -12,3 +12,9 @@
 - [x] Componentes locales de PWA-Standards, versión visible, novedades, QR y contacto por correo público.
 - [x] Versión 1.1.0: apellido Martinez, favicon original de SudokuLab, descubrimiento de PWAs públicas y conservación local de altas.
 - La biblioteca no instala ni administra las otras PWAs, ni garantiza que los enlaces abran una instancia instalada. Mantiene los datos independientes.
+
+
+## Corrección 1.2.3
+- Se conserva una copia local de las descripciones de los manifiestos y las fechas de GitHub para las fichas base, sin descripciones inventadas.
+- Las pruebas de descubrimiento usan un lector HTML simulado en Node y el DOMParser real en Chromium.
+- El protocolo offline responde con la versión activa, no con una versión fija.
