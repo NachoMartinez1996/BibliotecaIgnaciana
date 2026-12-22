@@ -16,6 +16,6 @@ test('catálogo local validado y preferencias intactas',()=>{
  const ids=CATALOG.map(a=>a.id),p=normalize({order:[ids[1],ids[0]],favorites:[ids[1]],hidden:['collatz'],view:'list'},[...ids,apps[0].id]);
  assert.equal(p.order[0],ids[1]);assert.equal(p.order.at(-1),'Nueva');assert.deepEqual(p.hidden,['collatz']);assert.deepEqual(p.favorites,[ids[1]]);
 });
-test('fallo de GitHub no devuelve un catálogo vacío como éxito',async()=>{
+test('fecha de creación de GitHub se conserva para el orden cronológico',async()=>{\n const repo={name:'Nueva',description:'',has_pages:true,private:false,created_at:'2024-04-05T12:00:00Z'};\n const manifest={short_name:'Nueva',display:'standalone',start_url:'./',icons:[{src:'icon.png'}]};\n const html='<link rel="manifest" href="manifest.json">';\n const fake=async url=>{if(String(url).includes('/repos?'))return {ok:true,json:async()=>[repo]};if(String(url).endsWith('/Nueva/'))return {ok:true,status:200,url:'https://nachomartinez1996.github.io/Nueva/',text:async()=>html};if(String(url).endsWith('manifest.json'))return {ok:true,status:200,url:String(url),json:async()=>manifest};if(String(url).endsWith('icon.png'))return {ok:false};return {ok:false,status:404}};\n const result=await discover(CATALOG,fake);assert.equal(result.apps[0].createdAt,Date.parse(repo.created_at));\n});\ntest('fallo de GitHub no devuelve un catálogo vacío como éxito',async()=>{
  await assert.rejects(()=>discover(CATALOG,async()=>({ok:false,status:403})),/GitHub/);
 });
