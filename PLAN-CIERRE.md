@@ -3,6 +3,10 @@
 - [x] La detección conserva fecha de creación y descripción del manifest de cada PWA nueva, incluida Imperium.
 - [ ] Verificar controles estáticos, pruebas unitarias y navegador en Actions, detección real en Pages y recuperación offline de altas.
 - [ ] Comprobar publicación Pages, instalación Android/iOS, actualización real y canales de contacto.
+- [x] Selector persistente de orden personalizado, alfabético y cronológico por fecha de creación del repositorio GitHub; las preferencias previas se migran a orden personalizado.
+- [x] La detección conserva fecha de creación y descripción del manifest de cada PWA nueva, incluida Imperium.
+- [ ] Verificar controles estáticos, pruebas unitarias y navegador en Actions, detección real en Pages y recuperación offline de altas.
+- [ ] Comprobar publicación Pages, instalación Android/iOS, actualización real y canales de contacto.
 - [x] Catálogo base de 13 PWAs; Ludoteca Lógica excluida.
 - [x] Personalización local, ocultación reversible, CollatzLab oculta inicialmente, favoritas, filtros y respaldo.
 - [x] Componentes locales de PWA-Standards, versión visible, novedades, QR y contacto por correo público.
