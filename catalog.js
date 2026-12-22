@@ -3,7 +3,7 @@ export const CATALOG = [
     "id": "Lumina",
     "name": "Lumina",
     "category": "Fe y formación",
-    "description": "Biblia, lectura y vida espiritual",
+    "description": "Biblia, lectura, oración y formación para la vida espiritual.",
     "url": "https://nachomartinez1996.github.io/Lumina/",
     "icon": "apps/Lumina.png"
   },
@@ -11,7 +11,7 @@ export const CATALOG = [
     "id": "aracnoteca",
     "name": "Aracnoteca",
     "category": "Colecciones",
-    "description": "Biblioteca y enciclopedia arácnida",
+    "description": "Biblioteca y enciclopedia dedicada al conocimiento de los arácnidos.",
     "url": "https://nachomartinez1996.github.io/aracnoteca/",
     "icon": "apps/aracnoteca.png"
   },
@@ -19,7 +19,7 @@ export const CATALOG = [
     "id": "RosarioRevelada",
     "name": "Rosario Revelada",
     "category": "Rosario y turismo",
-    "description": "Memoria fotográfica de la ciudad",
+    "description": "Memoria fotográfica, histórica y cultural de Rosario.",
     "url": "https://nachomartinez1996.github.io/RosarioRevelada/",
     "icon": "apps/RosarioRevelada.png"
   },
@@ -27,7 +27,7 @@ export const CATALOG = [
     "id": "ElNumerito",
     "name": "El Numerito",
     "category": "Juegos y lógica",
-    "description": "Desafíos de deducción numérica",
+    "description": "Juegos y desafíos de lógica, cálculo y deducción numérica.",
     "url": "https://nachomartinez1996.github.io/ElNumerito/",
     "icon": "apps/ElNumerito.png"
   },
@@ -35,7 +35,7 @@ export const CATALOG = [
     "id": "viaveritatis",
     "name": "Via Veritatis",
     "category": "Fe y formación",
-    "description": "Juego de preguntas sobre la fe",
+    "description": "Un juego de preguntas y respuestas para aprender sobre la fe.",
     "url": "https://nachomartinez1996.github.io/viaveritatis/",
     "icon": "apps/viaveritatis.png"
   },
@@ -43,7 +43,7 @@ export const CATALOG = [
     "id": "agenda",
     "name": "Agenda",
     "category": "Organización",
-    "description": "Eventos y planificación",
+    "description": "Organización de eventos, compromisos y planificación personal.",
     "url": "https://nachomartinez1996.github.io/agenda/",
     "icon": "apps/agenda.png"
   },
@@ -51,7 +51,7 @@ export const CATALOG = [
     "id": "SudokuLab",
     "name": "SudokuLab",
     "category": "Juegos y lógica",
-    "description": "Exploración y resolución de sudoku",
+    "description": "Un espacio para jugar, explorar y resolver sudokus.",
     "url": "https://nachomartinez1996.github.io/SudokuLab/",
     "icon": "apps/SudokuLab.svg"
   },
@@ -59,7 +59,7 @@ export const CATALOG = [
     "id": "sondiosecreto",
     "name": "Sonido secreto",
     "category": "Creatividad",
-    "description": "Experimentos de audio estéreo",
+    "description": "Experimentos de escucha, percepción y audio estéreo.",
     "url": "https://nachomartinez1996.github.io/sondiosecreto/",
     "icon": "apps/sondiosecreto.png"
   },
@@ -67,7 +67,7 @@ export const CATALOG = [
     "id": "magodelostours",
     "name": "El Mago de los Tours",
     "category": "Rosario y turismo",
-    "description": "Recorridos y reservas",
+    "description": "Recorridos turísticos por Rosario y herramientas de reservas.",
     "url": "https://nachomartinez1996.github.io/magodelostours/",
     "icon": "apps/magodelostours.png"
   },
@@ -75,7 +75,7 @@ export const CATALOG = [
     "id": "wizarcon",
     "name": "Wizarcon",
     "category": "Juegos y comunidad",
-    "description": "Herramientas para el universo mágico",
+    "description": "Herramientas y recursos para explorar el universo mágico.",
     "url": "https://nachomartinez1996.github.io/wizarcon/",
     "icon": "apps/wizarcon.png"
   },
@@ -83,7 +83,7 @@ export const CATALOG = [
     "id": "Duel-Companion",
     "name": "Duel Companion",
     "category": "Juegos y comunidad",
-    "description": "Compañero de duelos",
+    "description": "Compañero de juego para preparar y acompañar duelos.",
     "url": "https://nachomartinez1996.github.io/Duel-Companion/",
     "icon": "apps/Duel-Companion.png"
   },
@@ -91,7 +91,7 @@ export const CATALOG = [
     "id": "laesquinita",
     "name": "La Esquinita",
     "category": "Organización",
-    "description": "Gestión y herramientas de La Esquinita",
+    "description": "Herramientas de gestión y organización para La Esquinita.",
     "url": "https://nachomartinez1996.github.io/laesquinita/",
     "icon": "apps/laesquinita.png"
   },
@@ -99,7 +99,7 @@ export const CATALOG = [
     "id": "collatz",
     "name": "CollatzLab",
     "category": "Matemáticas",
-    "description": "Laboratorio de la conjetura de Collatz",
+    "description": "Laboratorio interactivo para explorar la conjetura de Collatz.",
     "url": "https://nachomartinez1996.github.io/collatz/",
     "icon": "apps/collatz.png"
   }
