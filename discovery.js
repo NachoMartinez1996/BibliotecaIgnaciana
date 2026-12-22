@@ -8,6 +8,7 @@ const base=id=>new URL(encodeURIComponent(id)+'/',ORIGIN+'/');
 const inProject=(url,root)=>url.origin===root.origin&&url.pathname.startsWith(root.pathname);
 const iconData=/^data:image\/(?:png|jpeg|webp|gif|svg\+xml|x-icon|vnd\.microsoft\.icon);base64,[A-Za-z0-9+/=]+$/;
 const clean=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
+const createdTime=repo=>{const value=Date.parse(repo?.created_at||'');return Number.isFinite(value)?value:null};
 export function validDiscovered(raw,original=[]){
  const seen=new Set(original.map(a=>key(a.id))), out=[];
  if(!Array.isArray(raw))return out;
@@ -15,7 +16,7 @@ export function validDiscovered(raw,original=[]){
   if(!a||!safeId(a.id)||seen.has(key(a.id)))continue;
   const name=clean(a.name,100);if(!name)continue;
   seen.add(key(a.id));
-  out.push({id:a.id,name,category:'Otras aplicaciones',description:clean(a.description,300)||'Aplicación web publicada en GitHub',url:base(a.id).href,icon:typeof a.icon==='string'&&a.icon.length<=180000&&iconData.test(a.icon)?a.icon:DEFAULT_ICON});
+  out.push({id:a.id,name,category:'Otras aplicaciones',description:clean(a.description,300)||'Aplicación web publicada en GitHub',url:base(a.id).href,icon:typeof a.icon==='string'&&a.icon.length<=180000&&iconData.test(a.icon)?a.icon:DEFAULT_ICON,createdAt:Number.isFinite(a.createdAt)?a.createdAt:null});
  }
  return out;
 }
@@ -54,7 +55,7 @@ async function inspect(repo,fetcher){
  const m=await mr.json();if(!m||!['standalone','fullscreen','minimal-ui','window-controls-overlay'].includes(m.display)||!clean(m.short_name||m.name,100))return null;
  const start=new URL(m.start_url||'./',finalURL);if(!inProject(start,root))return null;
  if(!Array.isArray(m.icons)||!m.icons.some(i=>i&&typeof i.src==='string'))return null;
- return {id:repo.name,name:clean(m.short_name||m.name,100),description:clean(m.description||repo.description,300),icon:await loadIcon(m,finalURL,root,fetcher)};
+ return {id:repo.name,name:clean(m.short_name||m.name,100),description:clean(m.description||repo.description,300),icon:await loadIcon(m,finalURL,root,fetcher),createdAt:createdTime(repo)};
 }
 export async function discover(known,fetcher=fetch){
  const ids=new Set(known.map(a=>key(a.id))), candidates=[];
