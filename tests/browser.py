@@ -76,7 +76,6 @@ try:
   assert page.locator('.app-card').count()==1
   page.fill('#search','')
   page.click('#pwa-settings-open')
-  page.locator('#pwa-settings-menu details').first.locator('summary').click()
   with page.expect_download() as d: page.click('#export')
   backup=json.loads(Path(d.value.path()).read_text())
   assert backup['preferences']['hidden']==['Lumina']
