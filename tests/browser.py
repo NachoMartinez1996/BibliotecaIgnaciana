@@ -10,6 +10,30 @@ try:
   page=ctx.new_page()
   page.goto('http://localhost:8765/')
   page.wait_for_selector('[data-id="Lumina"]')
+  # Controles PWA comunes: pie fijo, menú independiente, foco y ajuste móvil/escritorio.
+  for width in (390, 1000):
+   page.set_viewport_size({'width':width,'height':844})
+   dock=page.locator('#pwa-dock')
+   expect(dock).to_be_visible()
+   assert dock.evaluate('(e)=>getComputedStyle(e).position') == 'fixed'
+   assert dock.evaluate('(e)=>Math.abs(e.getBoundingClientRect().bottom-innerHeight)<2')
+   assert dock.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+   assert dock.evaluate("(e)=>parseFloat(getComputedStyle(document.body).paddingBottom)>=e.getBoundingClientRect().height")
+   expect(dock.locator('#share')).to_be_visible()
+   expect(dock.locator('#check-update')).to_be_visible()
+   expect(page.locator('#pwa-settings-menu')).not_to_be_visible()
+   page.click('#pwa-settings-open')
+   expect(page.locator('#pwa-settings-menu')).to_be_visible()
+   expect(page.locator('#pwa-settings-menu #appearance')).to_be_visible()
+   expect(page.locator('#pwa-settings-menu #pwa-offline-readiness')).to_be_visible()
+   page.click('#pwa-settings-close')
+   expect(page.locator('#pwa-settings-open')).to_be_focused()
+   page.click('#share')
+   expect(page.locator('#share-dialog')).to_be_visible()
+   page.click('#share-close')
+   expect(page.locator('#share-dialog')).not_to_be_visible()
+  page.set_viewport_size({'width':390,'height':844})
+
   assert page.locator('.app-card').count()==12
   page.click('#catalog-tab')
   assert page.locator('.app-card').count()==13
@@ -51,10 +75,12 @@ try:
   page.fill('#search','sudoku')
   assert page.locator('.app-card').count()==1
   page.fill('#search','')
-  page.locator('details').first.locator('summary').click()
+  page.click('#pwa-settings-open')
+  page.locator('#pwa-settings-menu details').first.locator('summary').click()
   with page.expect_download() as d: page.click('#export')
   backup=json.loads(Path(d.value.path()).read_text())
   assert backup['preferences']['hidden']==['Lumina']
+  page.click('#pwa-settings-close')
   page.wait_for_function('navigator.serviceWorker.controller !== null',timeout=20000)
   expect(page.locator('#pwa-offline-readiness summary')).to_have_text('Recursos básicos listos para usar sin conexión',timeout=20000)
   ctx.set_offline(True)
