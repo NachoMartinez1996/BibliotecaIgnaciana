@@ -21,3 +21,6 @@
 
 ## Versión 1.2.4
 - Las 13 fichas base tienen descripción procedente del manifest de cada aplicación. Se completaron los cuatro manifiestos faltantes y se conserva la prueba de ausencia de descripción para futuras altas.
+
+## Versión 1.2.6
+- Actualización de nombre y descripción del manifest de apps existentes; se descubre el manifiesto desde el HTML actual. Cambios persistidos por ID de repositorio, sin modificar favoritas, orden, ocultación ni temática. Se mantiene la ficha anterior en fallos. Resonancia consta también en el catálogo base offline.

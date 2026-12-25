@@ -45,7 +45,7 @@ async function loadIcon(manifest,manifestURL,root,fetcher){
  return DEFAULT_ICON;
 }
 const manifestHref=html=>new DOMParser().parseFromString(html,'text/html').querySelector('link[rel~="manifest" i]')?.getAttribute('href');
-async function inspect(repo,fetcher,parseManifestHref){
+async function inspect(repo,fetcher,parseManifestHref,previous=null){
  const root=base(repo.name),res=await request(root.href,fetcher);
  if(res.status===404)return null;
  if(!res.ok)throw Error('No se pudo consultar '+repo.name);
@@ -54,11 +54,12 @@ async function inspect(repo,fetcher,parseManifestHref){
  const manifestURL=new URL(href,pageURL);if(!inProject(manifestURL,root))return null;
  const mr=await request(manifestURL.href,fetcher);if(mr.status===404)return null;if(!mr.ok)throw Error('Manifest no disponible');
  const finalURL=new URL(mr.url||manifestURL.href);if(!inProject(finalURL,root))return null;
- const m=await mr.json();if(!m||!['standalone','fullscreen','minimal-ui','window-controls-overlay'].includes(m.display)||!clean(m.short_name||m.name,100))return null;
+ const m=await mr.json();if(!m||!['standalone','fullscreen','minimal-ui','window-controls-overlay'].includes(m.display)||!(clean(m.short_name,100)||clean(m.name,100)))return null;
  const start=new URL(m.start_url||'./',finalURL);if(!inProject(start,root))return null;
  if(!Array.isArray(m.icons)||!m.icons.some(i=>i&&typeof i.src==='string'))return null;
- const description=clean(m.description,500);
- return {id:repo.name,name:clean(m.short_name||m.name,100),description,category:'Otras aplicaciones',url:base(repo.name).href,icon:await loadIcon(m,finalURL,root,fetcher),createdAt:createdTime(repo)};
+ const description=clean(m.description,500),name=(clean(m.short_name,100)||clean(m.name,100));
+ const replacement=(!previous||previous.name!==name||previous.description!==description)?await loadIcon(m,finalURL,root,fetcher):DEFAULT_ICON;
+ return {id:repo.name,name,description,category:'Otras aplicaciones',url:base(repo.name).href,icon:replacement===DEFAULT_ICON&&previous?previous.icon:replacement,createdAt:createdTime(repo)};
 }
 export async function discover(known,fetcher=fetch,parseManifestHref=manifestHref){
  const ids=new Set(known.map(a=>key(a.id))), candidates=[];
@@ -77,3 +78,39 @@ export async function discover(known,fetcher=fetch,parseManifestHref=manifestHre
  return {apps:validDiscovered(found,known),incomplete};
 }
 
+
+// Manifest metadata is separate from stable repo IDs and user preferences.
+export function validMetadata(raw,known=[]){
+ const ids=new Map(known.map(a=>[key(a.id),a.id])),out=new Map();
+ if(!Array.isArray(raw))return [];
+ for(const a of raw.slice(0,1000)){
+  if(!a||typeof a.id!=='string'||!ids.has(key(a.id))||typeof a.description!=='string')continue;
+  const id=ids.get(key(a.id)),name=clean(a.name,100);if(!name)continue;
+  const icon=typeof a.icon==='string'&&a.icon.length<=180000&&iconData.test(a.icon)?a.icon:undefined;
+  out.set(id,{id,name,description:clean(a.description,500),...(icon?{icon}:{})});
+ }
+ return [...out.values()];
+}
+export function applyMetadata(known,raw){
+ const byId=new Map(validMetadata(raw,known).map(a=>[a.id,a]));
+ return known.map(a=>{const m=byId.get(a.id);return m?{...a,name:m.name,description:m.description,icon:m.icon||a.icon}:a});
+}
+export function mergeMetadata(raw,updates,known){
+ const byId=new Map(validMetadata(raw,known).map(a=>[a.id,a]));
+ for(const a of validMetadata(updates,known))byId.set(a.id,{...byId.get(a.id),...a});
+ return [...byId.values()];
+}
+export async function refreshKnown(known,fetcher=fetch,parseManifestHref=manifestHref){
+ const candidates=known.filter(a=>safeId(a.id)),updates=[];let incomplete=false;
+ for(let i=0;i<candidates.length;i+=4){
+  const batch=candidates.slice(i,i+4);
+  const results=await Promise.allSettled(batch.map(a=>inspect({name:a.id},fetcher,parseManifestHref,a)));
+  for(let j=0;j<batch.length;j++){
+   const result=results[j],old=batch[j];
+   if(result.status==='rejected'||!result.value){incomplete=true;continue;}
+   const found=result.value;
+   if(found.name!==old.name||found.description!==old.description||found.icon!==old.icon)updates.push({id:old.id,name:found.name,description:found.description,icon:found.icon});
+  }
+ }
+ return {updates:validMetadata(updates,known),incomplete};
+}

@@ -1,12 +1,19 @@
 import {confirmAction} from './components/dialogs.js';
 import {setupInstall} from './components/install.js';import {setupShare} from './components/share.js';import {setupUpdate} from './components/update.js';import {setupContact} from './components/contact.js';
-import {CATALOG as ORIGINAL} from './catalog.js';import {discover,validDiscovered,ORIGIN,DEFAULT_ICON,FALLBACK_DESCRIPTION} from './discovery.js';import {KEY,defaults,normalize,parseBackup,move} from './state.js';
+import {CATALOG as ORIGINAL} from './catalog.js';import {discover,validDiscovered,refreshKnown,validMetadata,applyMetadata,mergeMetadata,ORIGIN,DEFAULT_ICON,FALLBACK_DESCRIPTION} from './discovery.js';import {KEY,defaults,normalize,parseBackup,move} from './state.js';
 const $=id=>document.getElementById(id);
-let discovered=[],CATALOG=[...ORIGINAL],ids=CATALOG.map(a=>a.id),lookup=new Map(CATALOG.map(a=>[a.id,a]));
+let discovered=[],metadata=[],CATALOG=[...ORIGINAL],ids=CATALOG.map(a=>a.id),lookup=new Map(CATALOG.map(a=>[a.id,a]));
 let state=defaults(ids),tab='home',editing=false,dragId=null;
-function setCatalog(list){discovered=validDiscovered(list,ORIGINAL);CATALOG=[...ORIGINAL,...discovered];ids=CATALOG.map(a=>a.id);lookup=new Map(CATALOG.map(a=>[a.id,a]))}
-try{const raw=localStorage.getItem(KEY);if(raw){const saved=JSON.parse(raw);setCatalog(saved.discovered);state=normalize(saved,ids)}}catch{$('feedback').textContent='No se pudieron leer las preferencias locales.'}
-function save(next,msg,list=discovered){try{localStorage.setItem(KEY,JSON.stringify({...next,discovered:list}));setCatalog(list);state=next;refreshCategories();render();$('feedback').textContent=msg;return true}catch{$('feedback').textContent='No se pudieron guardar los cambios.';return false}}
+function setCatalog(list,updates=metadata){discovered=validDiscovered(list,ORIGINAL);const base=[...ORIGINAL,...discovered];metadata=validMetadata(updates,base);CATALOG=applyMetadata(base,metadata);ids=CATALOG.map(a=>a.id);lookup=new Map(CATALOG.map(a=>[a.id,a]))}
+try{const raw=localStorage.getItem(KEY);if(raw){const saved=JSON.parse(raw);setCatalog(saved.discovered,saved.metadata);state=normalize(saved,ids)}}catch{$('feedback').textContent='No se pudieron leer las preferencias locales.'}
+function save(next,msg,list=discovered,updates=metadata){
+ const base=[...ORIGINAL,...validDiscovered(list,ORIGINAL)];let clean=validMetadata(updates,base);
+ try{
+  try{localStorage.setItem(KEY,JSON.stringify({...next,discovered:list,metadata:clean}))}
+  catch{clean=clean.map(({icon,...entry})=>entry);localStorage.setItem(KEY,JSON.stringify({...next,discovered:list,metadata:clean}))}
+  setCatalog(list,clean);state=next;refreshCategories();render();$('feedback').textContent=msg;return true;
+ }catch{$('feedback').textContent='No se pudieron guardar los cambios.';return false}
+}
 function connection(){$('connection').textContent=navigator.onLine?'Con conexión':'Sin conexión · catálogo local'}
 window.addEventListener('online',connection);window.addEventListener('offline',connection);connection();
 setupInstall();setupShare();setupContact();void setupUpdate({beforeApply:async()=>true});
@@ -31,29 +38,34 @@ if(editing){controls.append(button(hidden?'Mostrar':'Ocultar',(hidden?'Mostrar '
 card.append(controls);$('apps').append(card)})}
 for(const [name,id] of [['home','home-tab'],['catalog','catalog-tab'],['favorites','favorites-tab']])$(id).onclick=()=>{tab=name;render()};
 $('edit').onclick=()=>{editing=!editing;render()};$('sort').onchange=()=>{const value=$('sort').value;if(!save({...state,sort:value},'Criterio de orden guardado.'))$('sort').value=state.sort||'manual'};$('search').oninput=render;$('category').onchange=render;$('view').onchange=()=>{if(!save({...state,view:$('view').value},'Vista guardada.'))$('view').value=state.view};
-$('export').onclick=()=>{const payload={format:'biblioteca-ignaciana',version:1,preferences:state,discovered};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='biblioteca-ignaciana-preferencias.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('feedback').textContent='Descarga solicitada al navegador.'};
+$('export').onclick=()=>{const payload={format:'biblioteca-ignaciana',version:1,preferences:state,discovered,metadata};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='biblioteca-ignaciana-preferencias.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('feedback').textContent='Descarga solicitada al navegador.'};
 $('import').onclick=()=>$('import-file').click();
-$('import-file').onchange=async()=>{const file=$('import-file').files[0];$('import-file').value='';if(!file)return;try{if(file.size>5000000)throw Error('El archivo es demasiado grande.');const payload=JSON.parse(await file.text());const restored=validDiscovered([...discovered,...(Array.isArray(payload?.discovered)?payload.discovered:[])],ORIGINAL);const next=parseBackup(payload,[...ORIGINAL,...restored].map(a=>a.id));if(await confirmAction('¿Reemplazar las preferencias actuales? Exportá una copia antes si querés conservarlas.'))save(next,'Preferencias restauradas.',restored);else $('feedback').textContent='Importación cancelada.'}catch(e){$('feedback').textContent='No se importó el archivo: '+e.message}};
+$('import-file').onchange=async()=>{const file=$('import-file').files[0];$('import-file').value='';if(!file)return;try{if(file.size>5000000)throw Error('El archivo es demasiado grande.');const payload=JSON.parse(await file.text());const restored=validDiscovered([...discovered,...(Array.isArray(payload?.discovered)?payload.discovered:[])],ORIGINAL);const next=parseBackup(payload,[...ORIGINAL,...restored].map(a=>a.id));if(await confirmAction('¿Reemplazar las preferencias actuales? Exportá una copia antes si querés conservarlas.'))save(next,'Preferencias restauradas.',restored,mergeMetadata(payload?.metadata,metadata,[...ORIGINAL,...restored]));else $('feedback').textContent='Importación cancelada.'}catch(e){$('feedback').textContent='No se importó el archivo: '+e.message}};
 $('reset').onclick=async()=>{if(await confirmAction('¿Restablecer el orden, la vista, las favoritas y las aplicaciones ocultas?'))save(defaults(ids),'Preferencias restablecidas.')};
 render();
 
 const discoveryStatus=$('discovery-status'),discoveryButton=$('discover-apps');
 let checkingCatalog=false,lastCheck=0;
-try{lastCheck=Number(localStorage.getItem(KEY+':last-discovery'))||0}catch{}
+try{lastCheck=Number(localStorage.getItem(KEY+':last-catalog-refresh-v2'))||0}catch{}
 async function checkCatalog(force=false){
  if(checkingCatalog||(!force&&Date.now()-lastCheck<15*60*1000))return;
  if(!navigator.onLine){if(force)discoveryStatus.textContent='Sin conexión. Se conserva tu catálogo local.';return}
  if(location.origin!==ORIGIN){if(force)discoveryStatus.textContent='La detección está disponible en la publicación oficial.';return}
- checkingCatalog=true;discoveryButton.disabled=true;discoveryStatus.textContent='Buscando nuevas aplicaciones…';
+ checkingCatalog=true;discoveryButton.disabled=true;discoveryStatus.textContent='Revisando aplicaciones nuevas y manifiestos conocidos…';
  try{
-  const result=await discover(CATALOG);
-  if(result.apps.length){
-   const list=validDiscovered([...discovered,...result.apps],ORIGINAL);
-   const next=normalize(state,[...ORIGINAL,...list].map(a=>a.id));
-   if(!save(next,result.apps.length===1?'Nueva aplicación incorporada.':result.apps.length+' nuevas aplicaciones incorporadas.',list))throw Error('No se pudo guardar el catálogo');
+  const [fresh,known]=await Promise.allSettled([discover(CATALOG),refreshKnown(CATALOG)]);
+  const result=fresh.status==='fulfilled'?fresh.value:{apps:[],incomplete:true};
+  const checked=known.status==='fulfilled'?known.value:{updates:[],incomplete:true};
+  const list=validDiscovered([...discovered,...result.apps],ORIGINAL),base=[...ORIGINAL,...list];
+  const updates=mergeMetadata(metadata,checked.updates,base);
+  if(result.apps.length||checked.updates.length){
+   const next=normalize(state,base.map(a=>a.id));
+   if(!save(next,'Catálogo actualizado. Tus preferencias se conservaron.',list,updates))throw Error('No se pudo guardar el catálogo');
   }
-  lastCheck=Date.now();try{localStorage.setItem(KEY+':last-discovery',String(lastCheck))}catch{}
-  discoveryStatus.textContent=result.incomplete?'Búsqueda parcial. Podés volver a intentarlo.':result.apps.length?result.apps.length+' nuevas aplicaciones en el catálogo.':'No se encontraron aplicaciones nuevas.';
+  const partial=result.incomplete||checked.incomplete;
+  lastCheck=Date.now();try{localStorage.setItem(KEY+':last-catalog-refresh-v2',String(lastCheck))}catch{}
+  const summary=[result.apps.length?result.apps.length+' nuevas':null,checked.updates.length?checked.updates.length+' fichas actualizadas':null].filter(Boolean).join(' · ');
+  discoveryStatus.textContent=(summary||'No se encontraron cambios.')+(partial?' Algunas aplicaciones no respondieron; se conservan sus datos anteriores.':'');
  }catch{discoveryStatus.textContent='No se pudo completar la búsqueda. Se conserva el catálogo local.'}
  finally{checkingCatalog=false;discoveryButton.disabled=false}
 }
