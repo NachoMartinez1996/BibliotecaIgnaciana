@@ -1,1 +1,1 @@
-{"version":"1.2.6","notes":"El catálogo revisa también los manifiestos de aplicaciones existentes y actualiza sus nombres y descripciones sin perder favoritas, ocultas ni orden. Resonancia reemplaza la ficha de Sonido secreto y se conserva offline."}
+{"version":"1.2.7","notes":"Actualiza los iconos desde el manifest incluso cuando el nombre y la descripción no cambian."}

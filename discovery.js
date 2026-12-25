@@ -58,7 +58,7 @@ async function inspect(repo,fetcher,parseManifestHref,previous=null){
  const start=new URL(m.start_url||'./',finalURL);if(!inProject(start,root))return null;
  if(!Array.isArray(m.icons)||!m.icons.some(i=>i&&typeof i.src==='string'))return null;
  const description=clean(m.description,500),name=(clean(m.short_name,100)||clean(m.name,100));
- const replacement=(!previous||previous.name!==name||previous.description!==description)?await loadIcon(m,finalURL,root,fetcher):DEFAULT_ICON;
+ const replacement=await loadIcon(m,finalURL,root,fetcher);
  return {id:repo.name,name,description,category:'Otras aplicaciones',url:base(repo.name).href,icon:replacement===DEFAULT_ICON&&previous?previous.icon:replacement,createdAt:createdTime(repo)};
 }
 export async function discover(known,fetcher=fetch,parseManifestHref=manifestHref){
