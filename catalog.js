@@ -59,7 +59,7 @@ export const CATALOG = [
     "name": "SudokuLab",
     "category": "Juegos y lógica",
     "url": "https://nachomartinez1996.github.io/SudokuLab/",
-    "icon": "apps/SudokuLab.svg",
+    "icon": "apps/SudokuLab.png",
     "description": "Resolvé, anotá y analizá sudokus. Una herramienta de lógica que funciona sin conexión.",
     "createdAt": 1796014797000
   },

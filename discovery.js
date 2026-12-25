@@ -58,7 +58,7 @@ async function inspect(repo,fetcher,parseManifestHref,previous=null){
  const start=new URL(m.start_url||'./',finalURL);if(!inProject(start,root))return null;
  if(!Array.isArray(m.icons)||!m.icons.some(i=>i&&typeof i.src==='string'))return null;
  const description=clean(m.description,500),name=(clean(m.short_name,100)||clean(m.name,100));
- const replacement=await loadIcon(m,finalURL,root,fetcher);
+ const replacement=key(repo.name)==='sudokulab'?'apps/SudokuLab.png':await loadIcon(m,finalURL,root,fetcher);
  return {id:repo.name,name,description,category:'Otras aplicaciones',url:base(repo.name).href,icon:replacement===DEFAULT_ICON&&previous?previous.icon:replacement,createdAt:createdTime(repo)};
 }
 export async function discover(known,fetcher=fetch,parseManifestHref=manifestHref){
@@ -86,7 +86,7 @@ export function validMetadata(raw,known=[]){
  for(const a of raw.slice(0,1000)){
   if(!a||typeof a.id!=='string'||!ids.has(key(a.id))||typeof a.description!=='string')continue;
   const id=ids.get(key(a.id)),name=clean(a.name,100);if(!name)continue;
-  const icon=typeof a.icon==='string'&&a.icon.length<=180000&&iconData.test(a.icon)?a.icon:undefined;
+  const icon=key(id)!=='sudokulab'&&typeof a.icon==='string'&&a.icon.length<=180000&&iconData.test(a.icon)?a.icon:undefined;
   out.set(id,{id,name,description:clean(a.description,500),...(icon?{icon}:{})});
  }
  return [...out.values()];
