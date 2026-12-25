@@ -39,6 +39,8 @@ try:
   assert page.locator('.app-card').count()==13
   assert page.locator('[data-id="Lumina"] .description').inner_text().startswith('Biblia católica')
   assert page.locator('[data-id="viaveritatis"] .description').inner_text() == "Juego catequético de preguntas sobre la fe católica, con partidas locales y multijugador online y cuadernillo interactivo."
+  assert page.locator('[data-id="sondiosecreto"] strong').inner_text()=="Resonancia"
+  assert page.locator('[data-id="sondiosecreto"] .description').inner_text()=="Estudio local de audio, podcasts y Sonido secreto"
   page.select_option('#sort','created')
   assert page.locator('.app-card').first.get_attribute('data-id')=='Lumina'
   page.select_option('#sort','manual')
@@ -82,8 +84,31 @@ try:
   page.click('#pwa-settings-close')
   page.wait_for_function('navigator.serviceWorker.controller !== null',timeout=20000)
   expect(page.locator('#pwa-offline-readiness summary')).to_have_text('Recursos básicos listos para usar sin conexión',timeout=20000)
+  # Existing manifest refresh: simulate live metadata, serialize the resulting overlay,
+  # and confirm that offline rendering preserves unrelated favourites, order and hidden entries.
+  updated=page.evaluate('''async () => {
+    const {refreshKnown,mergeMetadata}=await import('./discovery.js');
+    const {CATALOG}=await import('./catalog.js');
+    const original=CATALOG.find(a=>a.id==='sondiosecreto');
+    const fake=async url=>{
+      if(url.endsWith('/sondiosecreto/'))return new Response('<link rel="manifest" href="novo.webmanifest">');
+      if(url.endsWith('/novo.webmanifest'))return new Response(JSON.stringify({name:'Resonancia actualizada',description:'Prueba de una descripción nueva',display:'standalone',icons:[{src:'icon.png'}]}));
+      return new Response('',{status:404});
+    };
+    const result=await refreshKnown([original],fake);
+    const key='biblioteca-ignaciana:preferences:v1',stored=JSON.parse(localStorage.getItem(key));
+    stored.metadata=mergeMetadata(stored.metadata,result.updates,CATALOG);localStorage.setItem(key,JSON.stringify(stored));
+    return result.updates;
+  }''')
+  assert updated[0]['name']=='Resonancia actualizada'
   ctx.set_offline(True)
   page.reload()
+  expect(page.locator('[data-id="sondiosecreto"] strong')).to_have_text('Resonancia actualizada')
+  expect(page.locator('[data-id="sondiosecreto"] .description')).to_have_text('Prueba de una descripción nueva')
+  assert page.locator('.app-card').first.get_attribute('data-id')=='aracnoteca'
+  assert page.locator('[data-id="Lumina"]').count()==0
+  expect(page.locator('[data-id="aracnoteca"] .card-actions button').first).to_have_attribute('aria-pressed','true')
+
   expect(page.locator('[data-id="aracnoteca"]')).to_be_visible()
   expect(page.locator('#pwa-offline-readiness summary')).to_have_text('Recursos básicos listos para usar sin conexión',timeout=20000)
   assert page.locator('[data-id="aracnoteca"] img').evaluate('(el)=>el.complete && el.naturalWidth>0')

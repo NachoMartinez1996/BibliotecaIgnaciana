@@ -65,11 +65,11 @@ export const CATALOG = [
   },
   {
     "id": "sondiosecreto",
-    "name": "Sonido secreto",
+    "name": "Resonancia",
     "category": "Creatividad",
     "url": "https://nachomartinez1996.github.io/sondiosecreto/",
     "icon": "apps/sondiosecreto.png",
-    "description": "Laboratorio de magia acústica",
+    "description": "Estudio local de audio, podcasts y Sonido secreto",
     "createdAt": 1797219897000
   },
   {
